@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Deux darijas</title>
+<meta name="claude:search" content="Application pour apprendre la darija marocaine et la darija d'Alger côte à côte. Deux personnages dans une scène 3D au coucher du soleil disent chacun le mot de leur pays. 90 mots et phrases, conjugaison de dix verbes, phrases à construire, six dialogues à dire à voix haute, discussion écrite avec Claude et révision quotidienne. Autres noms : comparateur darija marocain algérien, dziri, flashcards arabe dialectal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#21162b);--ink:light-dark(#2a1833,#f8eff6);--soft:light-dark(#695470,#c5b0cb);--field:light-dark(#f6e9f1,#37263f);--main:light-dark(#4a2358,#f3c4dd);--onmain:light-dark(#ffffff,#2a1833);--ma:light-dark(#b3262b,#ff9c93);--dz:light-dark(#0a6b4a,#7ddcb0);--on:light-dark(#ffffff,#21162b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.15}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:14px;padding:8px 16px;background:var(--field);font-weight:500;cursor:pointer}
+button.main{background:var(--main);color:var(--onmain)}button:disabled{cursor:default}button:disabled:not(.yes,.no){opacity:.45}
+:focus-visible{outline:3px solid var(--ma);outline-offset:2px}
+.ma{color:var(--ma)}.dz{color:var(--dz)}.s{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#scene{position:relative;background:light-dark(#f7b48a,#2b1a45);overflow:hidden;touch-action:pan-y;min-height:0}
+#scene canvas{position:absolute;inset:0;display:block}
+#top{position:absolute;inset:0 0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:start;gap:12px;z-index:3;pointer-events:none}
+#top button{pointer-events:auto;background:var(--bg);white-space:nowrap}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.05}#ttl{color:light-dark(#2a1833,#f8eff6)}
+#say{position:absolute;inset:66px 12px auto;z-index:2;display:flex;gap:12px;justify-content:center;pointer-events:none}
+.bub{flex:1;max-width:300px;position:relative;background:var(--bg);border-radius:18px;padding:9px 10px 10px;text-align:center;animation:pop .3s}
+.bub small{display:block;font-size:13px;font-weight:500}.bub b{display:block;font-size:22px;line-height:1.2;overflow-wrap:anywhere}.bub span{font-size:18px}
+.bub::after{content:"";position:absolute;top:100%;left:50%;margin-left:-9px;border:9px solid transparent;border-top-color:var(--bg);border-bottom:0}
+.bub.both{max-width:420px}.bub.both::after{left:25%}.bub.both::before{content:"";position:absolute;top:100%;left:75%;margin-left:-9px;border:9px solid transparent;border-top-color:var(--bg);border-bottom:0}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+#panel{padding:16px 16px max(16px,env(safe-area-inset-bottom));overflow-y:auto;display:grid;gap:12px;grid-auto-rows:max-content;align-content:start;max-height:56vh}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1}
+#strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:3px 16px}
+#strip button{flex:0 0 172px;scroll-snap-align:center;text-align:left;padding:12px 14px}#strip b{display:block;font-size:17px}
+.bar{display:block;height:6px;border-radius:3px;background:light-dark(#dfc6d5,#573f60);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ma)}
+.ask{font-size:30px;line-height:1.15;text-align:center;font-weight:700}.mid{text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts button{min-height:56px;line-height:1.2;padding:8px}
+.opts .yes{background:var(--dz);color:var(--on)}.opts .no{background:var(--ma);color:var(--on)}
+#me{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--field);border-radius:16px;padding:4px}#me button{background:none}#me [aria-pressed=true]{background:var(--bg)}
+.go{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-inline:-16px;padding:3px 16px}.chips button{flex:none}.chips [aria-pressed=true]{background:var(--main);color:var(--onmain)}
+#panel table{width:100%;border-collapse:collapse;font-size:15px}#panel td,#panel th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--field);vertical-align:top}#panel td:first-child{color:var(--soft)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}#line{border-bottom:2px solid var(--main);padding-bottom:8px}
+.list{display:grid;gap:8px}.list button{text-align:left}
+.big{font-size:22px;font-weight:700;line-height:1.25}
+#log{display:grid;gap:8px;max-height:46vh;overflow-y:auto}.msg{background:var(--field);border-radius:14px;padding:10px 12px}.msg.you{background:var(--main);color:var(--onmain);justify-self:end}
+label.file{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;cursor:pointer}label.file input{position:absolute;opacity:0;width:1px;height:1px}
+#ans,#msg{flex:1;min-height:48px;border:2px solid var(--main);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:18px}
+@media(min-width:820px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 400px}#panel{max-height:none;padding:28px 24px;gap:16px}#strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;margin:0;padding:0}#say{inset:84px 24px auto;gap:60px}}
+</style>
+<div id="app">
+<div id="scene"><div id="top"><div id="ttl"><h1>Deux darijas</h1><p>Maroc et Alger</p></div><button id="words">Les mots</button></div><div id="say" aria-live="polite"></div></div>
+<main id="panel"></main>
+</div>
+<style>
+#book{position:fixed;inset:0;z-index:9;background:var(--bg);overflow-y:auto}
+#book>div{max-width:820px;margin:auto;padding:16px 16px 60px;display:grid;gap:14px}
+#book input{width:100%;min-height:46px;border:2px solid var(--main);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px}
+#book ul{list-style:none;margin:0;padding:0}
+#book li{padding:12px 0;border-bottom:1px solid var(--field);display:grid;gap:6px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair b{font-size:18px;overflow-wrap:anywhere}
+#book form{display:grid;gap:8px}#book [aria-pressed=true]{background:var(--main);color:var(--onmain)}
+</style>
+<section id="book" hidden aria-label="Tous les mots"><div>
+<div class="row"><h2 class="grow">Tous les mots</h2><button id="close" class="main">Fermer</button></div>
+<div class="row"><button data-f="all">Tous</button><button data-f="dif">Différents</button><button data-f="same">Pareils</button></div>
+<input id="find" type="search" placeholder="Chercher en français ou en darija" aria-label="Chercher un mot">
+<div class="row"><button id="copy">Copier les corrections</button><span id="count" class="s"></span></div>
+<div id="list"></div>
+<h2>Lire la darija en lettres latines</h2>
+<p><b>3</b> est le son ع, serré au fond de la gorge. <b>7</b> est ح, un h fort soufflé. <b>kh</b> est comme la jota espagnole, <b>gh</b> comme un r français, <b>q</b> un k très en arrière.</p>
+<h2>À retenir</h2>
+<p>Au Maroc, le présent prend <b class="ma">ka-</b> : <b class="ma">kanekteb</b>, j'écris. À Alger, non : <b class="dz">nekteb</b>. « De » se dit <b class="ma">dyal</b> au Maroc et <b class="dz">ta3</b> à Alger. Le futur se fait avec <b class="ma">ghadi</b> au Maroc et <b class="dz">rayeh</b> à Alger. La négation est la même : <b>ma … ch</b>.</p>
+<h2>Sources</h2>
+<p>Maroc : manuel de darija du Peace Corps (2011). Alger : guide Les Minis Dziri, liste Targumi, cours Langues Audio, article de Lameen Souag sur Dellys, articles Wikipédia sur l'arabe algérien. Les conjugaisons de base suivent ces sources ; les autres verbes, les phrases et les dialogues ont été composés sur le même modèle et n'ont pas été relus. Quelques mots courants viennent de connaissances générales. Les plus incertains, ou ceux sur lesquels les sources ne s'accordent pas, sont marqués « à vérifier ». Les formes varient aussi d'une ville et d'une famille à l'autre.</p>
+</div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* français | Maroc | Alger | arabe Maroc | arabe Alger | remarque | ? = à vérifier.
+   Alger vide ou "=" : pareil. L'identifiant est thème + position : ajouter toujours à la fin. */
+const T=[
+['s','Saluer','Politesse',`salut|salam|=|سلام
+comment ça va ?|kidayr ?|wach rak ?|كيداير؟|واش راك؟|À une femme : kidayra au Maroc, wach raki à Alger.
+ça va, bien|labas|=|لاباس
+merci|choukran|sa7a|شكرا|صحّة|Sa7a sert aussi à dire « à ta santé » dans les deux pays.|?
+s'il te plaît|3afak|3aychek|عافاك|عيشك||?
+oui|iyeh|ih|إييه|إيه|On entend aussi wah en Algérie, surtout à l'ouest.
+non|lla|=|لّا
+au revoir|bslama|=|بسلامة
+pardon|sme7 liya|sma7li|سمح ليا|سمحلي||?
+pas de problème|machi mochkil|=|ماشي مشكل`],
+['q','Questionner','Qui, où, quand',`quoi ?|chnou ?|wach ?|شنو؟|واش؟|Au Maroc, wach veut dire « est-ce que ».
+où ?|fin ?|win ?|فين؟|وين؟
+quand ?|imta ?|waqtach ?|إمتى؟|وقتاش؟|Fouqach se dit aussi au Maroc.
+comment ?|kifach ?|=|كيفاش؟
+pourquoi ?|3lach ?|=|علاش؟
+combien ?|ch7al ?|=|شحال؟
+qui ?|chkoun ?|=|شكون؟
+à qui ?|dyal men ?|ta3 men ?|ديال من؟|تاع من؟
+le mien|dyali|ta3i|ديالي|تاعي
+d'où ?|mnin ?|=|منين؟`],
+['p','Petits mots','Tous les jours',`maintenant|daba|drouk|دابا|دروك|Souvent prononcé dork à Alger.
+demain|ghedda|ghedwa|غدّا|غدوة
+hier|lbare7|=|البارح
+aujourd'hui|lyoum|=|اليوم
+beaucoup|bezzaf|=|بزّاف
+un peu|chwiya|=|شويّة
+rien|walou|=|والو
+il y a|kayn|=|كاين
+bien, bon|mezyan|mli7|مزيان|مليح
+beau|zwin|chbab|زوين|شباب`],
+['v','Agir','Les verbes',`je veux|bghit|n7eb|بغيت|نحبّ|N7eb veut dire aussi « j'aime ». Nebghi existe en Algérie, surtout à l'ouest.
+j'écris|kanekteb|nekteb|كنكتب|نكتب|Le présent marocain prend ka-, pas celui d'Alger.
+je travaille|kankhdem|nekhdem|كنخدم|نخدم
+regarde|chouf|=|شوف
+viens|aji|arwa7|أجي|أرواح||?
+va|sir|rou7|سير|روح||?
+je ne sais pas|ma3reftch|ma3labalich|ما عرفتش|ما علاباليش|Mot à mot à Alger : « je n'en ai pas connaissance ».|?
+je n'ai pas compris|mafhemtch|=|ما فهمتش
+je vais voyager|ghadi nsafer|raye7 nsafer|غادي نسافر|رايح نسافر|À Alger, une femme dit ray7a nsafer.
+donne-moi|3tini|=|عطيني||?`],
+['f','La famille','Les proches',`ma mère|mmi|yemma|مّي|يمّا
+mon père|bba|baba|بّا|بابا
+mon frère|khouya|=|خويا
+ma sœur|khti|=|ختي
+garçon, fils|weld|=|ولد
+fille|bent|=|بنت
+femme|mra|=|مرا
+homme|rajel|=|راجل
+petit enfant|derri|tfel|درّي|طفل||?
+mon ami|sa7bi|=|صاحبي||?`],
+['m','Manger','À table',`pain|khobz|=|خبز
+eau|lma|=|الما
+thé|atay|=|أتاي|On entend aussi latay à Alger.
+lait|7lib|=|حليب
+carottes|khizzou|zroudiya|خيزّو|زرودية
+tomates|maticha|tomatich|مطيشة|طوماطيش|Les deux formes s'entendent en Algérie.|?
+pommes de terre|btata|=|بطاطا
+orange|limoun|tchina|ليمون|تشينا|Piège : hors du Maroc, limoun fait penser au citron.|?
+poisson|7out|=|حوت
+cuillère|m3elqa|mgharfa|معلقة|مغرفة||?`],
+['c','En ville','Maison et achats',`argent|flous|drahem|فلوس|دراهم|Les deux mots se comprennent dans les deux pays.
+cher|ghali|=|غالي
+pas cher|rkhis|=|رخيص
+voiture|tomobil|=|طوموبيل|Loto s'entend aussi à Alger.
+maison|dar|=|دار
+cuisine|kouzina|=|كوزينة
+clé|sarout|mefta7|ساروت|مفتاح||?
+fenêtre|serjem|taqa|سرجم|طاقة||?
+chaussures|sebbat|=|صبّاط
+chat|mech|qett|مشّ|قطّ|Qett se comprend aussi au Maroc.`],
+['n','Compter','De 1 à 10',`un|wa7ed|=|واحد
+deux|jouj|zoudj|جوج|زوج
+trois|tlata|=|تلاتة
+quatre|reb3a|=|ربعة
+cinq|khemsa|=|خمسة
+six|setta|=|ستّة
+sept|seb3a|=|سبعة
+huit|tmenya|=|تمنية
+neuf|tes3oud|tes3a|تسعود|تسعة
+dix|3echra|=|عشرة`],
+['h','Phrases','Se débrouiller',`je veux de l'eau|bghit lma|n7eb lma|بغيت الما|نحبّ الما
+où est le marché ?|fin kayn ssouq ?|win rah ssouq ?|فين كاين السوق؟|وين راه السوق؟||?
+ça coûte combien ?|bch7al hada ?|ch7al hada ?|بشحال هادا؟|شحال هادا؟||?
+c'est très cher|ghali bezzaf|=|غالي بزّاف
+c'est à moi|hada dyali|hada ta3i|هادا ديالي|هادا تاعي
+comment tu t'appelles ?|chnou smitek ?|wach smek ?|شنو سميتك؟|واش اسمك؟||?
+qu'est-ce que tu fais ?|chnou katdir ?|wach rak tdir ?|شنو كتدير؟|واش راك تدير؟||?
+je ne veux pas|mabghitch|man7ebch|ما بغيتش|ما نحبّش
+viens maintenant|aji daba|arwa7 drouk|أجي دابا|أرواح دروك||?
+c'est très beau|zwin bezzaf|chbab bezzaf|زوين بزّاف|شباب بزّاف`]
+].map(([id,n,d,l])=>{const t={id,n,d};t.w=l.split('\n').map((r,i)=>{const[fr,ma,dz,am,ad,note,u]=r.split('|');return{id:id+i,fr,ma,dz:dz=='='||!dz?ma:dz,am,ad:dz=='='||!dz?am:ad,note:dz=='='?(ad||''):note||'',u:u=='?'||r.endsWith('|?'),t}});return t});
+const W=T.flatMap(t=>t.w);
+/* CONJUGAISON. Ordre : je, tu (h), tu (f), il, elle, nous, vous, ils.
+   ma, dz : passé. im : base du présent (imd si Alger diffère). fr : infinitif, auxiliaire, participe, présent. c : compléments fr|fr négatif|Maroc|Alger */
+const sp=x=>x.split(' ');
+const VB=[
+['écrire','a','écrit','écris écris écrit écrivons écrivez écrivent','ktebt ktebti ktebti kteb ketbat ktebna ktebtou ketbou','ktebt ktebt ktebti kteb ketbet ktebna ktebtou ketbou','nekteb tekteb tketbi yekteb tekteb nketbou tketbou yketbou',0,['une lettre|de lettre|bra|briya']],
+['travailler','a','travaillé','travaille travailles travaille travaillons travaillez travaillent','khdemt khdemti khdemti khdem khedmat khdemna khdemtou khedmou','khdemt khdemt khdemti khdem khedmet khdemna khdemtou khedmou','nekhdem tekhdem tkhedmi yekhdem tekhdem nkhedmou tkhedmou ykhedmou',0,['avec mon frère|avec mon frère|m3a khouya|m3a khouya']],
+['boire','a','bu','bois bois boit buvons buvez boivent','chrebt chrebti chrebti chreb cherbat chrebna chrebtou cherbou','chrebt chrebt chrebti chreb cherbet chrebna chrebtou cherbou','nechreb techreb tcherbi yechreb techreb ncherbou tcherbou ycherbou',0,['du thé|de thé|atay|atay','du lait|de lait|7lib|7lib']],
+['manger','a','mangé','mange manges mange mangeons mangez mangent','klit kliti kliti kla klat klina klitou klaw','klit klit kliti kla klat klina klitou klaw','nakoul takoul takli yakoul takoul naklou taklou yaklou',0,['du pain|de pain|khobz|khobz','du poisson|de poisson|7out|7out']],
+['aller','e','allé','vais vas va allons allez vont','mchit mchiti mchiti mcha mchat mchina mchitou mchaw','ro7t ro7t ro7ti ra7 ra7et ro7na ro7tou ra7ou','nemchi temchi temchi yemchi temchi nemchiw temchiw yemchiw','nrou7 trou7 trou7i yrou7 trou7 nrou7ou trou7ou yrou7ou',['au marché|au marché|l ssouq|l ssouq']],
+['faire','a','fait','fais fais fait faisons faites font','dert derti derti dar darat derna dertou darou','dert dert derti dar daret derna dertou darou','ndir tdir tdiri ydir tdir ndirou tdirou ydirou',0,['le travail|le travail|lkhedma|lkhedma']],
+['voir','a','vu','vois vois voit voyons voyez voient','cheft chefti chefti chaf chafat chefna cheftou chafou','cheft cheft chefti chaf chafet chefna cheftou chafou','nchouf tchouf tchoufi ychouf tchouf nchoufou tchoufou ychoufou',0,['mon ami|mon ami|sa7bi|sa7bi']],
+['parler','a','parlé','parle parles parle parlons parlez parlent','hdert hderti hderti hder hedrat hderna hdertou hedrou','hdert hdert hderti hder hedret hderna hdertou hedrou','nehder tehder thedri yehder tehder nhedrou thedrou yhedrou',0,['avec ma sœur|avec ma sœur|m3a khti|m3a khti']],
+['comprendre','a','compris','comprends comprends comprend comprenons comprenez comprennent','fhemt fhemti fhemti fhem fehmat fhemna fhemtou fehmou','fhemt fhemt fhemti fhem fehmet fhemna fhemtou fehmou','nefhem tefhem tfehmi yefhem tefhem nfehmou tfehmou yfehmou',0,['la darija|la darija|darija|darija']],
+['acheter','a','acheté','achète achètes achète achetons achetez achètent','chrit chriti chriti chra chrat chrina chritou chraw','chrit chrit chriti chra chrat chrina chritou chraw','nechri techri techri yechri techri nechriw techriw yechriw',0,['des carottes|de carottes|khizzou|zroudiya','du pain|de pain|khobz|khobz']]
+].map(([fr,aux,pp,pr,ma,dz,im,imd,c])=>({fr,aux,pp,pr:sp(pr),past:{ma:sp(ma),dz:sp(dz)},im:{ma:sp(im),dz:sp(imd||im)},c:c.map(x=>x.split('|'))}));
+const PER=['je','tu (homme)','tu (femme)','il','elle','nous','vous','ils'],SUJ=['je','tu','tu','il','elle','nous','vous','ils'],F6=[0,1,1,2,2,3,4,5];
+const RANI=sp('rani rak raki rahou rahi rana rakoum rahoum'),RAY=sp('raye7 raye7 ray7a raye7 ray7a ray7in ray7in ray7in');
+const TN={past:'Passé',pres:'Présent',fut:'Futur',npast:'Passé négatif',npres:'Présent négatif'};
+const TNOTE={past:'La terminaison indique la personne. Pour « tu », Alger distingue homme et femme, le Maroc non.',pres:'Le Maroc colle <b class="ma">ka-</b> devant, Alger ne met rien. À Alger, <b class="dz">rani nekteb</b> précise « je suis en train d\'écrire ».',fut:'<b class="ma">Ghadi</b> au Maroc, <b class="dz">rani raye7</b> à Alger. Une femme dit <b class="dz">rani ray7a</b>. Au Maroc on entend aussi ghadya pour une femme.',npast:'On entoure le verbe : <b>ma</b> devant, <b>ch</b> collé à la fin.',npres:'Même règle : <b>ma … ch</b>, et le Maroc garde <b class="ma">ka-</b>.'};
+const form=(v,c,t,i)=>{const im=v.im[c][i],pr=(c=='ma'?'ka':'')+im;return{past:v.past[c][i],pres:pr,fut:(c=='ma'?'ghadi ':RANI[i]+' '+RAY[i]+' ')+im,npast:'ma '+v.past[c][i]+'ch',npres:'ma '+pr+'ch'}[t]};
+const vow=w=>/^[aeiouéèêh]/i.test(w)&&!/^ha/.test(w);
+function french(v,t,i,comp){const k=F6[i],neg=t[0]=='n',av=v.aux=='a',ag=av?'':['(e)','','e','','e','s','s','s'][i];
+ const A=(av?'ai as a avons avez ont':'suis es est sommes êtes sont').split(' ')[k];
+ let x=t.endsWith('past')?[A,v.pp+ag]:t=='fut'?['vais vas va allons allez vont'.split(' ')[k],v.fr]:[v.pr[k],''];
+ let sj=SUJ[i],h=x[0];const e=vow(h);
+ let o=neg?(e?"n'":'ne ')+h+' pas':h;if(sj=='je'&&!neg&&e)sj="j'";
+ return (sj+(sj=="j'"?'':' ')+o+(x[1]?' '+x[1]:'')+(comp?' '+comp:'')).replace(/pas des? /,m=>m)}
+const who=i=>i==1?' (à un homme)':i==2?' (à une femme)':'';
+/* DIALOGUES : a = l'autre, b = toi. qui|français|Maroc|Alger|arabe Maroc|arabe Alger (= : pareil) */
+const DG=[
+['Se présenter',`a|bonjour, ça va ?|salam, labas ?|=|سلام، لاباس؟
+b|ça va, merci à Dieu. et toi ?|labas, l7amdoullah. w nta ?|=|لاباس، الحمد لله. ونتا؟
+a|comment tu t'appelles ?|chnou smitek ?|wach smek ?|شنو سميتك؟|واش اسمك؟
+b|je m'appelle Sami|smiti Sami|ismi Sami|سميتي سامي|اسمي سامي
+a|d'où viens-tu ?|mnin nta ?|=|منين نتا؟
+b|je viens de France|ana men fransa|=|أنا من فرنسا
+a|tu parles bien !|katehder mezyan !|tehder mli7 !|كتهدر مزيان!|تهدر مليح!
+b|un peu, j'apprends encore|chwiya, mazal kant3ellem|chwiya, mazal net3ellem|شويّة، مازال كنتعلّم|شويّة، مازال نتعلّم`],
+['Au café',`a|qu'est-ce que tu bois ?|chnou ghadi techreb ?|wach techreb ?|شنو غادي تشرب؟|واش تشرب؟
+b|je veux un thé, s'il te plaît|bghit atay, 3afak|n7eb atay, 3aychek|بغيت أتاي، عافاك|نحبّ أتاي، عيشك
+a|avec ou sans sucre ?|b sokkar wella bla sokkar ?|=|بالسكّر ولّا بلا سكّر؟
+b|un peu de sucre|chwiya dyal sokkar|chwiya sokkar|شويّة ديال السكّر|شويّة سكّر
+a|tu veux autre chose ?|bghiti chi 7aja khra ?|t7eb 7aja okhra ?|بغيتي شي حاجة خرى؟|تحبّ حاجة أخرى؟
+b|non, merci. c'est combien ?|lla, choukran. ch7al ?|lla, sa7a. ch7al ?|لّا، شكرا. شحال؟|لّا، صحّة. شحال؟`],
+['Au marché',`b|bonjour, les tomates sont à combien ?|salam, bch7al maticha ?|salam, ch7al tomatich ?|سلام، بشحال مطيشة؟|سلام، شحال طوماطيش؟
+a|elles sont bonnes et pas chères|mezyana w rkhisa|mli7a w rkhisa|مزيانة ورخيصة|مليحة ورخيصة
+b|non, c'est très cher !|lla, ghalya bezzaf !|=|لّا، غالية بزّاف!
+a|d'accord, tu en veux combien ?|wakha, ch7al bghiti ?|sa7a, ch7al t7eb ?|واخّا، شحال بغيتي؟|صحّة، شحال تحبّ؟
+b|donne-moi deux kilos|3tini jouj kilo|3tini zoudj kilo|عطيني جوج كيلو|عطيني زوج كيلو
+a|tiens. à demain !|hak. 7ta l ghedda !|hak. ghedwa nchallah !|هاك. حتى لغدّا!|هاك. غدوة إن شاء الله!
+b|merci, au revoir|choukran, bslama|sa7a, bslama|شكرا، بسلامة|صحّة، بسلامة`],
+['En taxi',`b|je veux aller à la gare|bghit nemchi l la gare|n7eb nrou7 l la gare|بغيت نمشي للاكار|نحبّ نروح للاكار
+a|d'accord, monte|wakha, tle3|sa7a, tle3|واخّا، طلع|صحّة، طلع
+b|c'est loin ?|b3ida ?|=|بعيدة؟
+a|non, c'est tout près|lla, qriba bezzaf|=|لّا، قريبة بزّاف
+b|arrête-toi ici, s'il te plaît|wqef hna, 3afak|7bes hna, 3aychek|وقف هنا، عافاك|حبس هنا، عيشك
+a|d'accord, au revoir|wakha, bslama|sa7a, bslama|واخّا، بسلامة|صحّة، بسلامة`],
+['Demander son chemin',`b|pardon, où est la pharmacie ?|sme7 liya, fin kayna lfarmasyan ?|sma7li, win raha lfarmasi ?|سمح ليا، فين كاينة الفرماسيان؟|سمحلي، وين راها الفرماسي؟
+a|va tout droit, puis à gauche|sir nichan, men be3d 3la lisser|rou7 tout droit, men ba3d 3la lisar|سير نيشان، من بعد على ليسر|روح تو دروا، من بعد على ليسار
+b|je n'ai pas compris, répète|mafhemtch, 3awed|=|ما فهمتش، عاود
+a|elle est près de la maison blanche|qriba men ddar lbida|=|قريبة من الدار البيضا
+b|maintenant j'ai compris, merci|daba fhemt, choukran|drouk fhemt, sa7a|دابا فهمت، شكرا|دروك فهمت، صحّة`],
+['Au téléphone',`a|allô, où es-tu ?|allo, fin nta ?|allo, win rak ?|ألو، فين نتا؟|ألو، وين راك؟
+b|je suis à la maison, je mange|ana f ddar, kanakoul|rani f ddar, nakoul|أنا فالدار، كناكل|راني فالدار، ناكل
+a|qu'est-ce que tu fais demain ?|chnou ghadi tdir ghedda ?|wach raye7 tdir ghedwa ?|شنو غادي تدير غدّا؟|واش رايح تدير غدوة؟
+b|je vais aller au marché avec mon frère|ghadi nemchi l ssouq m3a khouya|rani raye7 l ssouq m3a khouya|غادي نمشي للسوق مع خويا|راني رايح للسوق مع خويا
+a|je viens avec vous ?|nji m3akoum ?|=|نجي معاكم؟
+b|oui, viens !|iyeh, aji !|ih, arwa7 !|إييه، أجي!|إيه، أرواح!`]
+].map(([n,l],k)=>({id:'d'+k,n,l:l.split('\n').map((x,i)=>{const[w,fr,ma,dz,am,ad]=x.split('|');return{k:'d'+k+'-'+i,w,fr,ma,dz:dz=='='?ma:dz,am,ad:dz=='='?am:ad}})}));
+/* état */
+const KEY='darijas1';let S={best:{},miss:{},srs:{},fix:{},ok:{},dia:{},days:{},me:'ma',at:0},remote=null;
+const merge=o=>{if(o&&typeof o=='object')for(const k of['best','miss','srs','fix','ok','dia','days'])if(o[k]&&typeof o[k]=='object')S[k]={...o[k]};if(o?.me=='dz'||o?.me=='ma')S.me=o.me};
+try{const o=JSON.parse(localStorage.getItem(KEY));merge(o);S.at=o?.at||0}catch(e){}
+let sv;function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(sv);sv=setTimeout(()=>remote?.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),1200)}
+const say=(x,c)=>S.fix[x.id]?.[c]||x[c],ar=(x,c)=>S.fix[x.id]?.[c]&&S.fix[x.id][c]!=x[c]?'':x[c=='ma'?'am':'ad'],same=x=>say(x,'ma')==say(x,'dz');
+const NAME={ma:'Maroc',dz:'Alger'},IN={ma:'au Maroc',dz:'à Alger'};
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');
+const loose=s=>norm(s).replace(/7/g,'h').replace(/3/g,'').replace(/9/g,'q').replace(/ou/g,'u').replace(/[^a-z]/g,'').replace(/(.)\1/g,'$1').replace(/e/g,'');
+const day=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)},GAP=[0,1,3,7,16,35];
+const due=()=>W.filter(x=>S.miss[x.id]||(S.srs[x.id]&&S.srs[x.id].d<=day()));
+function grade(x,good){const o=S.srs[x.id]||{b:0};if(good){delete S.miss[x.id];const b=!S.srs[x.id]||o.d<=day()?Math.min(5,o.b+1):o.b;S.srs[x.id]={b,d:day()+GAP[b]}}else{S.miss[x.id]=1;S.srs[x.id]={b:0,d:day()}}}
+/* vues */
+let V={v:'home'},Q=null,world=null,plan=null,sample=null;const panel=$('panel');
+function draw(){$('ttl').style.visibility=V.v=='home'?'':'hidden';({home,learn,quiz,end,conj,drill,build:compose,dias,dia,chat})[V.v]()}
+function go(v){hush();V=v;draw();panel.scrollTop=0}
+const bub=(c,w,a)=>`<div class="bub"><small class="${c}">${NAME[c]}</small><b>${esc(w)}</b><span lang="ar" dir="rtl">${esc(a||'')}</span></div>`;
+function speak(x,only){
+ $('say').innerHTML=!x?'':only?`<div class="bub"><b>${esc(only)}</b></div>`:same(x)?`<div class="bub both"><small>Maroc et Alger</small><b>${esc(say(x,'ma'))}</b><span lang="ar" dir="rtl">${esc(ar(x,'ma'))}</span></div>`:bub('ma',say(x,'ma'),ar(x,'ma'))+bub('dz',say(x,'dz'),ar(x,'dz'));
+}
+function home(){
+ speak();world?.look('home');const m=due();plan=null;
+ const dn=S.days[day()];
+ panel.innerHTML=`<div id="me" role="group" aria-label="Je veux parler"><button data-m="ma" aria-pressed="${S.me=='ma'}">Je parle marocain</button><button data-m="dz" aria-pressed="${S.me=='dz'}">Je parle algérois</button></div><button id="day" class="main">${dn?'Refaire une séance':'Ma séance du jour'}</button><div class="go"><button id="g1">Conjuguer</button><button id="g2">Faire des phrases</button><button id="g3">Dialogues</button><button id="g4" ${sample?'':'hidden'}>Discuter avec Claude</button><button id="duel">Maroc ou Alger ?</button><button id="rev" ${m.length?'':'disabled'}>${m.length?`Réviser ${m.length} ${m.length>1?'mots':'mot'}`:'Rien à réviser'}</button></div><div id="strip">${T.map(t=>`<button data-t="${t.id}"><b>${t.n}</b><span class="s">${t.d}</span><span class="bar"><i style="width:${(S.best[t.id]||0)*10}%"></i></span></button>`).join('')}</div>`;
+ panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go({v:'learn',t:b.dataset.t,i:0}));
+ panel.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.me=b.dataset.m;save();draw();world?.wave(S.me)});
+ $('day').onclick=()=>{plan=[()=>startB(6),()=>openDia((DG.find(d=>!S.dia[S.me+d.id])||shuf(DG)[0]).id)];m.length?start('rev',shuf(m).slice(0,10)):(t=>start(t.id,shuf(t.w)))([...T].sort((a,b)=>(S.best[a.id]||0)-(S.best[b.id]||0))[0])};
+ $('g1').onclick=()=>go({v:'conj'});$('g2').onclick=()=>startB(8);$('g3').onclick=()=>go({v:'dias'});$('g4').onclick=()=>go({v:'chat'});
+ $('duel').onclick=()=>start('duel',[...shuf(W.filter(x=>!same(x))).slice(0,7),...shuf(W.filter(same)).slice(0,3)]);
+ $('rev').onclick=()=>start('rev',shuf(m).slice(0,15));
+}
+const warn=x=>x.u&&!S.ok[x.id]?'<span class="s">À vérifier avec quelqu\'un qui parle</span>':'';
+function learn(){
+ const t=T.find(t=>t.id==V.t),x=t.w[V.i],last=V.i==t.w.length-1;speak(x);world?.look('talk');world?.wave(same(x)?'':'both');
+ panel.innerHTML=`<div class="row"><p class="grow"><b>${t.n}</b> <span class="s">${V.i+1} sur ${t.w.length}</span></p><button id="back">Accueil</button></div><p class="ask">${x.fr}</p><p class="mid">${same(x)?'Pareil dans les deux pays.':'Différent selon le pays.'} ${x.note}</p>${warn(x)?`<p class="mid">${warn(x)}</p>`:''}<div class="row"><button id="prev" class="grow" ${V.i?'':'disabled'}>Précédent</button><button id="next" class="grow main">${last?'Faire le quiz':'Suivant'}</button></div>${last?'':'<button id="qz">Passer au quiz</button>'}`;
+ $('back').onclick=()=>go({v:'home'});$('prev').onclick=()=>go({...V,i:V.i-1});
+ const z=()=>start(t.id,shuf(t.w));$('next').onclick=()=>last?z():go({...V,i:V.i+1});if($('qz'))$('qz').onclick=z;
+}
+function start(k,ws){Q={k,ws,i:0,ok:0,bad:[]};nextQ()}
+function nextQ(){
+ if(Q.i>=Q.ws.length){if(k0())S.best[Q.k]=Math.max(S.best[Q.k]||0,Q.ok);save();return go({v:'end'})}
+ const x=Q.ws[Q.i],b=S.srs[x.id]?.b||0;Q.c=Math.random()<.75?S.me:S.me=='ma'?'dz':'ma';Q.done=false;Q.pick=null;Q.val='';
+ Q.m=Q.k=='duel'?'who':Q.k=='rev'&&b>=2?'write':['how','what','who'][Q.i%3];
+ if(Q.m=='who'){Q.o=['ma','dz','both'];Q.a=same(x)?'both':Q.c}
+ else if(Q.m=='how'){Q.a=say(x,Q.c);const o=same(x)?[]:[say(x,Q.c=='ma'?'dz':'ma')];Q.o=shuf([Q.a,...[...new Set([...o,...shuf(x.t.w).map(y=>say(y,Q.c))])].filter(w=>w!=Q.a).slice(0,3)])}
+ else if(Q.m=='what'){Q.a=x.fr;Q.o=shuf([x.fr,...shuf(x.t.w.filter(y=>y!=x)).slice(0,3).map(y=>y.fr)])}
+ else Q.a=say(x,Q.c);
+ go({v:'quiz'})
+}
+const k0=()=>T.some(t=>t.id==Q.k);
+function quiz(){
+ const x=Q.ws[Q.i],w=say(x,Q.c),lab=o=>Q.m=='who'?(o=='both'?'Les deux':NAME[o]):o;
+ if(!Q.done){speak(Q.m=='who'||Q.m=='what'?x:null,w);world?.look('talk')}else speak(x);
+ const head={who:`<p class="ask">Qui dit ça ?</p><p class="mid s">${esc(w)} : ${x.fr}</p>`,what:`<p class="ask">Que veut dire ce mot ?</p><p class="mid s">Entendu ${IN[Q.c]}</p>`,how:`<p class="ask">${x.fr}</p><p class="mid">Comment le dit-on <b class="${Q.c}">${IN[Q.c]}</b> ?</p>`,write:`<p class="ask">${x.fr}</p><p class="mid">Écris-le comme <b class="${Q.c}">${IN[Q.c]}</b>, l'orthographe exacte ne compte pas</p>`}[Q.m];
+ panel.innerHTML=`<div class="row"><p class="grow s">Question ${Q.i+1} sur ${Q.ws.length}</p><button id="back">Accueil</button></div>${head}${Q.m=='write'?`<form id="wf" class="row"><input id="ans" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Ta réponse" value="${esc(Q.val)}" ${Q.done?'disabled':''}>${Q.done?'':'<button class="main">Vérifier</button>'}</form>`:`<div class="opts ${Q.m=='who'?'three':''}">${Q.o.map((o,i)=>`<button data-i="${i}" class="${!Q.done?'':o==Q.a?'yes':i==Q.pick?'no':''}" ${Q.done?'disabled':''}>${esc(lab(o)).replace('&#39;',"'")}</button>`).join('')}</div>`}${Q.done?`<div class="row"><p class="grow"><b>${Q.good?'Juste !':'Pas encore.'}</b> ${x.note}</p><button id="nx" class="main">Continuer</button></div>`:''}`;
+ $('back').onclick=()=>go({v:'home'});
+ const ans=(p,g)=>{Q.pick=p;Q.good=g;Q.done=true;grade(x,g);if(g){Q.ok++;world?.party()}else Q.bad.push(x);save();draw();world?.wave(same(x)?'':Q.m=='what'?'both':Q.c);$('nx').focus();$('nx').scrollIntoView({block:'nearest'})};
+ panel.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>ans(+b.dataset.i,Q.o[b.dataset.i]==Q.a));
+ if($('wf'))$('wf').onsubmit=e=>{e.preventDefault();Q.val=$('ans').value;if(Q.val.trim())ans(0,loose(Q.val)==loose(Q.a))};
+ if($('nx'))$('nx').onclick=()=>{Q.i++;nextQ()};
+}
+function end(){
+ speak();world?.look('home');const n=Q.ws.length;if(Q.ok==n)world?.party();
+ panel.innerHTML=`<h2>${Q.ok} sur ${n}</h2>${Q.bad.length?`<p>À revoir :</p>${Q.bad.map(x=>`<p>${x.fr} : <b class="ma">${esc(say(x,'ma'))}</b>${same(x)?' dans les deux pays':` au Maroc, <b class="dz">${esc(say(x,'dz'))}</b> à Alger`}</p>`).join('')}`:'<p>Sans faute.</p>'}<div class="row"><button id="again" class="grow">Recommencer</button><button id="back" class="grow ${plan?'':'main'}">Accueil</button></div>${plan?'<button id="nxs" class="main">Continuer la séance</button>':''}`;
+ if($('nxs'))$('nxs').onclick=()=>plan.shift()();
+ $('again').onclick=()=>start(Q.k,shuf(Q.ws));$('back').onclick=()=>go({v:'home'});
+}
+/* conjuguer */
+let cv=0,ct='pres';const pick=a=>a[Math.random()*a.length|0],other=c=>c=='ma'?'dz':'ma';
+function conj(){
+ const v=VB[cv];speak();world?.look('home');
+ panel.innerHTML=`<div class="row"><h2 class="grow">Conjuguer</h2><button id="back">Accueil</button></div><div class="chips">${VB.map((v,i)=>`<button data-c="${i}" aria-pressed="${i==cv}">${v.fr}</button>`).join('')}</div><div class="chips">${Object.keys(TN).map(t=>`<button data-n="${t}" aria-pressed="${t==ct}">${TN[t]}</button>`).join('')}</div><button id="tr" class="main">S'entraîner sur « ${v.fr} »</button><p>${TNOTE[ct]}</p><table><tr><th></th><th class="ma">Maroc</th><th class="dz">Alger</th></tr>${PER.map((p,i)=>`<tr><td>${p}</td><td><b>${form(v,'ma',ct,i)}</b></td><td><b>${form(v,'dz',ct,i)}</b></td></tr>`).join('')}</table>
+ <h2>Être, avoir, vouloir</h2><p>Au Maroc, « être » ne se dit pas au présent : <b class="ma">ana f ddar</b>, je suis à la maison. Alger dit <b class="dz">rani f ddar</b>. « J'ai » se dit <b>3endi</b> dans les deux pays.</p><table><tr><th></th><th>j'ai…</th><th class="dz">je suis… (Alger)</th><th>je veux…</th></tr>${PER.map((p,i)=>`<tr><td>${p}</td><td>${sp('3endi 3endek 3endek 3endou 3endha 3endna 3endkoum 3endhoum')[i]}</td><td>${RANI[i]}</td><td><span class="ma">${sp('bghit bghiti bghiti bgha bghat bghina bghitou bghaw')[i]}</span><br><span class="dz">${sp('n7eb t7eb t7ebbi y7eb t7eb n7ebbou t7ebbou y7ebbou')[i]}</span></td></tr>`).join('')}</table>`;
+ $('back').onclick=()=>go({v:'home'});
+ const keep=f=>{const l=[...panel.querySelectorAll('.chips')].map(x=>x.scrollLeft),y=panel.scrollTop;f();draw();panel.querySelectorAll('.chips').forEach((x,i)=>x.scrollLeft=l[i]);panel.scrollTop=y};
+ panel.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>keep(()=>cv=+b.dataset.c));panel.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>keep(()=>ct=b.dataset.n));
+ $('tr').onclick=()=>{E={n:8,i:0,ok:0,v:VB[cv]};nextD()};
+}
+let E=null;
+function nextD(){
+ if(E.i>=E.n){world?.party();E.fin=1;return go({v:'drill'})}
+ const c=S.me,v=E.v,t=E.i<4?ct:pick(Object.keys(TN)),i=Math.random()*8|0,a=form(v,c,t,i);
+ const w=new Set([form(v,other(c),t,i),...shuf([0,1,2,3,4,5,6,7]).slice(0,4).map(j=>form(v,c,t,j)),form(v,c,t=='pres'?'past':'pres',i)]);w.delete(a);
+ Object.assign(E,{a,fr:french(v,t,i,'')+who(i),o:shuf([a,...[...w].slice(0,3)]),p:null,fin:0});go({v:'drill'})
+}
+const bravo=(x,again,back)=>{panel.innerHTML=`<h2>${E.ok} sur ${E.n}</h2><p>${E.ok==E.n?'Sans faute.':'Refais-le demain, ça rentre vite.'}</p><div class="row"><button id="ag" class="grow">Recommencer</button><button id="bk" class="grow ${plan?'':'main'}">${back}</button></div>${plan?'<button id="nxs" class="main">Continuer la séance</button>':''}`;$('ag').onclick=again;$('bk').onclick=x;if($('nxs'))$('nxs').onclick=()=>plan.shift()()};
+function drill(){
+ speak();world?.look(S.me);
+ if(E.fin)return bravo(()=>go({v:'conj'}),()=>{E.i=E.ok=0;nextD()},'Voir le tableau');
+ panel.innerHTML=`<div class="row"><p class="grow s">Question ${E.i+1} sur ${E.n}, <b class="${S.me}">${IN[S.me]}</b></p><button id="back">Tableau</button></div><p class="ask">${E.fr}</p><div class="opts">${E.o.map((o,i)=>`<button data-i="${i}" class="${E.p==null?'':o==E.a?'yes':i==E.p?'no':''}" ${E.p==null?'':'disabled'}>${o}</button>`).join('')}</div>${E.p==null?'':`<div class="row"><p class="grow"><b>${E.o[E.p]==E.a?'Juste !':'Pas encore.'}</b> Dis-le à voix haute.</p><button id="nx" class="main">Continuer</button></div>`}`;
+ $('back').onclick=()=>go({v:'conj'});panel.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{E.p=+b.dataset.i;if(E.o[E.p]==E.a){E.ok++;world?.party()}draw();world?.wave(S.me);$('nx').focus()});if($('nx'))$('nx').onclick=()=>{E.i++;nextD()};
+}
+/* phrases */
+const WHEN={past:['hier','lbare7','lbare7'],npast:['hier','lbare7','lbare7'],pres:['tous les jours','kol nhar','koul youm'],npres:['aujourd\'hui','lyoum','lyoum'],fut:['demain','ghedda','ghedwa']};
+function startB(n){E={n,i:0,ok:0};nextB()}
+function nextB(){
+ if(E.i>=E.n){world?.party();E.fin=1;return go({v:'build'})}
+ const c=S.me,k=c=='ma'?1:2,v=pick(VB),t=pick(Object.keys(TN)),i=Math.random()*8|0,m=pick(v.c),h=WHEN[t],neg=t[0]=='n';
+ const a=sp(form(v,c,t,i)+' '+m[k+1]+' '+h[k]),d=[...new Set(sp([form(v,other(c),t,i),form(v,c,t,(i+3)%8),form(v,c,t=='past'?'pres':'past',i),h[3-k]].join(' ')))].filter(x=>!a.includes(x));
+ Object.assign(E,{a,fr:french(v,t,i,m[neg?1:0])+' '+h[0]+who(i),t:shuf([...a,...shuf(d).slice(0,3)]),s:[],r:null,fin:0});go({v:'build'})
+}
+function compose(){
+ speak();world?.look(S.me);if(E.fin)return bravo(()=>go({v:'home'}),()=>startB(E.n),'Accueil');
+ const b=(t,i,k)=>`<button data-${k}="${i}" ${E.r==null?'':'disabled'}>${t}</button>`;
+ panel.innerHTML=`<div class="row"><p class="grow s">Phrase ${E.i+1} sur ${E.n}, <b class="${S.me}">${IN[S.me]}</b></p><button id="back">Accueil</button></div><p class="ask" style="font-size:24px">${E.fr}</p><div class="tiles" id="line">${E.s.map((t,i)=>b(E.t[t],i,'u')).join('')}</div><div class="tiles">${E.t.map((t,i)=>E.s.includes(i)?'':b(t,i,'a')).join('')}</div>${E.r==null?`<button id="chk" class="main" ${E.s.length?'':'disabled'}>Vérifier</button>`:`<p><b>${E.r?'Juste !':'Pas encore.'}</b> Dis-le à voix haute :</p><p class="big">${E.a.join(' ')}</p><button id="nx" class="main">Continuer</button>`}`;
+ $('back').onclick=()=>go({v:'home'});panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{E.s.push(+b.dataset.a);draw()});panel.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{E.s.splice(b.dataset.u,1);draw()});
+ if($('chk'))$('chk').onclick=()=>{E.r=E.s.map(i=>E.t[i]).join(' ')==E.a.join(' ');if(E.r){E.ok++;world?.party()}draw();world?.wave(S.me);$('nx').focus();$('nx').scrollIntoView({block:'nearest'})};if($('nx'))$('nx').onclick=()=>{E.i++;nextB()};
+}
+/* voix : enregistrements de proches gardés sur l'appareil, sinon voix arabe du téléphone */
+const vdb=new Promise(ok=>{try{const q=indexedDB.open('darijas-voix',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+const vget=async k=>{const d=await vdb;if(!d)return null;return new Promise(ok=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})};
+const vput=async(k,b)=>{const d=await vdb;if(!d)throw 0;return new Promise((ok,no)=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(b,k);t.oncomplete=ok;t.onerror=t.onabort=no})};
+const syn=window.speechSynthesis,arv=()=>{try{const v=syn?.getVoices()||[];return v.find(x=>/^ar[-_]?(MA|DZ)/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))}catch(e){}};try{syn?.getVoices()}catch(e){}
+let snd=null;const hush=()=>{snd?.pause();try{syn?.cancel()}catch(e){}};
+function voice(x,host){const c=S.me,k=c+x.k;
+ host.innerHTML=`<button data-play hidden>Écouter</button><label class="file">Ajouter une voix<input type="file" accept="audio/*"></label><span class="s"></span>`;
+ const p=host.querySelector('button'),n=host.querySelector('span'),L=host.querySelector('label');let blob=null;
+ const show=()=>{p.hidden=!blob&&!arv();n.textContent=blob?'Voix enregistrée':arv()?'Voix du téléphone, accent arabe standard':'';L.firstChild.textContent=blob?'Changer':'Ajouter une voix'};
+ show();vget(k).then(b=>{blob=b;show()});
+ p.onclick=()=>{hush();if(blob){snd=new Audio(URL.createObjectURL(blob));snd.play().catch(()=>n.textContent='Fichier illisible ici')}else{const u=new SpeechSynthesisUtterance(c=='ma'?x.am:x.ad),v=arv();u.voice=v;u.lang=v.lang;u.rate=.8;syn.speak(u)}};
+ host.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;vput(k,f).then(()=>{blob=f;show()},()=>n.textContent='Enregistrement impossible ici')}}
+/* dialogues */
+function dias(){speak();world?.look('home');
+ panel.innerHTML=`<div class="row"><h2 class="grow">Dialogues</h2><button id="back">Accueil</button></div><p>Réponds à voix haute avant de regarder. Version : <b class="${S.me}">${NAME[S.me]}</b>.</p><div class="list">${DG.map(d=>`<button data-d="${d.id}"><b>${d.n}</b><br><span class="s">${S.dia[S.me+d.id]?'Réussi':d.l.filter(x=>x.w=='b').length+' réponses à dire'}</span></button>`).join('')}</div><p class="s">J'ai écrit ces dialogues à partir du vocabulaire et des règles de l'app. Fais-les relire par quelqu'un qui parle.</p>`.replace("J'ai écrit ces dialogues","Dialogues écrits par Claude");
+ $('back').onclick=()=>go({v:'home'});panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>openDia(b.dataset.d))}
+let D=null;function openDia(id){const d=DG.find(d=>d.id==id);D={d,q:d.l.map((_,i)=>i),i:0,see:false,redo:0};go({v:'dia'})}
+function dia(){
+ hush();world?.look(S.me);const c=S.me,ac=c=='ma'?'am':'ad';
+ if(D.i>=D.q.length){speak();S.dia[c+D.d.id]=1;const s0=!!plan;if(s0){S.days[day()]=1;plan=null}save();world?.party();
+  panel.innerHTML=`<h2>${s0?'Séance terminée':'Dialogue terminé'}</h2><p>${D.redo?`${D.redo} ${D.redo>1?'réponses reprises':'réponse reprise'}.`:'Tout dit du premier coup.'} Maintenant, refais-le avec quelqu'un, même en message vocal.</p><div class="row"><button id="ag" class="grow">Recommencer</button><button id="back" class="grow main">Accueil</button></div>`;$('ag').onclick=()=>openDia(D.d.id);$('back').onclick=()=>go({v:'home'});return}
+ const x=D.d.l[D.q[D.i]],mine=x.w=='b',next=()=>{D.i++;D.see=false;draw();panel.scrollTop=0};
+ $('say').innerHTML=mine?'':bub(c,x[c],x[ac]);if(!mine)world?.wave(c);
+ panel.innerHTML=`<div class="row"><p class="grow s">${D.d.n}</p><button id="back">Dialogues</button></div>${mine?`<p class="s mid">À toi, dis à voix haute :</p><p class="ask" style="font-size:24px">${x.fr}</p>${D.see?`<p class="big mid ${c}">${x[c]}</p><p class="mid" lang="ar" dir="rtl" style="font-size:20px">${x[ac]}</p><div class="row" id="vx"></div><div class="row"><button id="no" class="grow">À refaire</button><button id="nx" class="grow main">Je l'ai dit</button></div>`:'<button id="see" class="main">Voir la réponse</button>'}`:`<p class="ask" style="font-size:24px">${x.fr}</p><div class="row" id="vx"></div><button id="nx" class="main">Répondre</button>`}`;
+ if(!mine&&D.d.l[D.q[D.i+1]]?.w!='b')$('nx').textContent='Continuer';
+ $('back').onclick=()=>{plan=null;go({v:'dias'})};if($('vx'))voice(x,$('vx'));if($('nx'))$('nx').onclick=next;if($('see'))$('see').onclick=()=>{D.see=true;draw()};if($('no'))$('no').onclick=()=>{D.q.push(D.q[D.i]);D.redo++;next()};
+}
+/* discuter */
+let H=[],busyC=false,errC='',H0='';
+const ask0=t=>`Tu es ${S.me=='ma'?'un Marocain de Casablanca. Tu parles la darija marocaine courante (jamais celle d\'Oujda)':'un Algérois. Tu parles la darija d\'Alger (jamais celle d\'Oran)'}. Tu fais pratiquer un francophone débutant. Situation : ${t}. Règles : phrases très courtes et naturelles, vocabulaire simple, jamais d'arabe littéraire, une seule question à la fois. Écris la darija en lettres latines avec 3 pour ع et 7 pour ح, ch, kh, gh, q, ou. Si le message de l'élève contient une faute ou du français, donne la bonne phrase en darija et une courte explication en français dans "correction", sinon laisse "correction" vide. Accepte toutes les orthographes. Réponds uniquement en JSON : {"darija":"","arabe":"","francais":"","correction":""}. Commence la conversation.`;
+async function send(t){
+ if(busyC)return;if(t)H.push({role:'user',content:t});busyC=true;errC='';draw();
+ try{const m=H.slice(1).slice(-13);while(m.length&&m[0].role=='user')m.shift();const r=await sample.json([H[0],...m]);if(typeof r?.darija!='string')throw 0;H.push({role:'assistant',content:JSON.stringify({darija:r.darija,arabe:String(r.arabe||''),francais:String(r.francais||''),correction:String(r.correction||'')})})}
+ catch(e){errC=e?.code=='rate_limited'?'Trop de messages pour l\'instant. Attends un peu.':e?.code=='not_granted'?'La discussion n\'est pas autorisée ici.':'Pas de réponse. Réessaie.';if(t){H.pop();H0=t}else H=[]}
+ busyC=false;if(V.v=='chat')draw()}
+function chat(){
+ world?.look(S.me);const A=H.filter(m=>m.role=='assistant').map(m=>JSON.parse(m.content)),l=A[A.length-1];$('say').innerHTML=l?bub(S.me,l.darija.length>70?l.darija.slice(0,68)+'…':l.darija,''):'';
+ const top=`<div class="row"><h2 class="grow">Discuter</h2>${H.length?'<button id="nw">Autre sujet</button>':''}<button id="back">Accueil</button></div>`;
+ if(!H.length)panel.innerHTML=top+`<p>Écris comme tu peux, Claude te répond <b class="${S.me}">${S.me=='ma'?'en marocain':'en algérois'}</b> et corrige tes fautes. Il peut se tromper sur des tournures locales. Chaque message compte dans ton usage de Claude.</p><div class="list">${['faire connaissance dans la rue','acheter des légumes au marché','prendre un taxi','un repas avec la famille'].map(t=>`<button data-s="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>${errC?`<p role="alert">${errC}</p>`:''}`;
+ else panel.innerHTML=top+`<div id="log">${H.slice(1).map(m=>{if(m.role=='user')return`<div class="msg you">${esc(m.content)}</div>`;const r=JSON.parse(m.content);return`<div class="msg">${r.correction?`<p class="s">Correction : ${esc(r.correction)}</p>`:''}<b>${esc(r.darija)}</b><br><span lang="ar">${esc(r.arabe)}</span><details><summary class="s">Traduction</summary>${esc(r.francais)}</details></div>`}).join('')}${busyC?'<p class="s">Claude écrit…</p>':''}</div>${errC?`<p role="alert">${errC}</p>`:''}<form id="cf" class="row"><input id="msg" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="300" placeholder="Ta réponse en darija" aria-label="Ta réponse en darija" value="${esc(H0)}"><button class="main" ${busyC?'disabled':''}>Envoyer</button></form>`;
+ $('back').onclick=()=>go({v:'home'});if($('nw'))$('nw').onclick=()=>{if(!busyC){H=[];H0='';errC='';draw()}};
+ panel.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{H=[{role:'user',content:ask0(b.dataset.s)}];send()});
+ if($('cf')){$('log').scrollTop=1e6;$('msg').oninput=()=>H0=$('msg').value;$('cf').onsubmit=e=>{e.preventDefault();const t=$('msg').value.trim();if(t&&!busyC){H0='';send(t)}}}
+}
+/* liste et relecture */
+let edit=null,filt='all';
+function book(){
+ const q=norm($('find').value.trim());document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==filt));
+ $('count').textContent=`Relus : ${W.filter(x=>S.ok[x.id]).length} sur ${W.length}`;
+ $('list').innerHTML=T.map(t=>{const r=t.w.filter(x=>(filt=='all'||same(x)==(filt=='same'))&&(!q||norm([x.fr,say(x,'ma'),say(x,'dz')].join(' ')).includes(q)));return r.length?`<h2 style="margin-top:14px">${t.n}</h2><ul>${r.map(x=>`<li><span>${x.fr} ${warn(x)}</span>${edit==x.id?`<form><label>Maroc<input id="fma" value="${esc(say(x,'ma'))}" autocapitalize="off" spellcheck="false"></label><label>Alger<input id="fdz" value="${esc(say(x,'dz'))}" autocapitalize="off" spellcheck="false"></label><button class="main">Enregistrer</button></form>`:`<div class="pair"><div><span class="s">Maroc</span><br><b class="ma">${esc(say(x,'ma'))}</b> <span lang="ar">${esc(ar(x,'ma'))}</span></div><div><span class="s">Alger</span><br><b class="dz">${esc(say(x,'dz'))}</b> <span lang="ar">${esc(ar(x,'dz'))}</span></div></div><div class="row"><button data-ok="${x.id}" aria-pressed="${!!S.ok[x.id]}">Juste</button><button data-ed="${x.id}">Corriger</button></div>`}</li>`).join('')}</ul>`:''}).join('')||'<p>Aucun mot trouvé.</p>';
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;edit=null;book()});
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ok){const i=b.dataset.ok;S.ok[i]?delete S.ok[i]:S.ok[i]=1;save();book()}if(b.dataset.ed){edit=b.dataset.ed;book();$('fma').focus()}};
+$('list').onsubmit=e=>{e.preventDefault();const x=W.find(x=>x.id==edit),m=$('fma').value.trim().slice(0,60)||x.ma,d=$('fdz').value.trim().slice(0,60)||x.dz;if(m==x.ma&&d==x.dz)delete S.fix[x.id];else S.fix[x.id]={ma:m,dz:d};S.ok[x.id]=1;edit=null;save();book()};
+$('find').oninput=()=>{edit=null;book()};
+$('words').onclick=()=>{$('book').hidden=false;$('app').inert=true;book();$('close').focus()};
+const shut=()=>{$('book').hidden=true;$('app').inert=false;if(['home','learn'].includes(V.v))draw();$('words').focus()};
+$('close').onclick=shut;addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('book').hidden)shut()});
+$('copy').onclick=async()=>{const f=W.filter(x=>S.fix[x.id]);const t='Relecture darija Maroc et Alger\n\nCorrections :\n'+(f.map(x=>`${x.fr} : Maroc ${x.ma} -> ${S.fix[x.id].ma}, Alger ${x.dz} -> ${S.fix[x.id].dz}`).join('\n')||'aucune')+'\n\nJustes :\n'+(W.filter(x=>S.ok[x.id]&&!S.fix[x.id]).map(x=>x.fr).join(', ')||'aucun');
+ try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié'}catch(e){$('copy').textContent='Copie refusée'}setTimeout(()=>$('copy').textContent='Copier les corrections',1800)};
+
+/* monde 3D */
+function build(){
+ const X=THREE,box=$('scene'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const R=new X.WebGLRenderer({antialias:true,powerPreference:'low-power'});R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.shadowMap.enabled=true;R.shadowMap.type=X.PCFSoftShadowMap;box.prepend(R.domElement);
+ const sc=new X.Scene(),cam=new X.PerspectiveCamera(40,1,.1,400);sc.fog=new X.Fog(0,40,130);
+ const mats={},M=c=>mats[c]??=new X.MeshStandardMaterial({color:c,roughness:.85,flatShading:true});
+ const mk=(g,c,p,x=0,y=0,z=0)=>{const m=new X.Mesh(g,typeof c=='object'?c:M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
+ const B=(p,c,w,h,d,x,y,z)=>mk(new X.BoxGeometry(w,h,d),c,p,x,y+h/2,z),C=(p,c,a,b,h,x,y,z,n=14)=>mk(new X.CylinderGeometry(a,b,h,n),c,p,x,y+h/2,z),O=(p,c,r,x,y,z,n=10)=>mk(new X.SphereGeometry(r,n*1.4|0,n),c,p,x,y,z),G=(p,x=0,y=0,z=0,s=1,ry=0)=>{const g=new X.Group();g.position.set(x,y,z);g.scale.setScalar(s);g.rotation.y=ry;p.add(g);return g};
+ const glow=new X.MeshStandardMaterial({color:'#ffd58a',emissive:'#ffad33',emissiveIntensity:.2});
+ const hemi=new X.HemisphereLight('#ffe9dc','#a8648a',.72),sun=new X.DirectionalLight('#ffe0b8',.95);sc.add(hemi,sun);sun.position.set(-10,20,16);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,far:60});sun.shadow.bias=-.0015;sun.shadow.normalBias=.04;
+ const dg=new X.SphereGeometry(170,24,20);dg.setAttribute('color',new X.BufferAttribute(new Float32Array(dg.attributes.position.count*3),3));sc.add(new X.Mesh(dg,new X.MeshBasicMaterial({vertexColors:true,side:X.BackSide,fog:false})));
+ const disc=new X.Mesh(new X.CircleGeometry(9,48),new X.MeshBasicMaterial({color:'#fff1c4',fog:false}));disc.position.set(3,11,-120);sc.add(disc);
+ const sp=[];for(let i=0;i<220;i++){const a=Math.random()*6.283,y=.06+.9*Math.random(),r=Math.sqrt(1-y*y);sp.push(150*r*Math.cos(a),150*y,150*r*Math.sin(a))}const sg=new X.BufferGeometry();sg.setAttribute('position',new X.Float32BufferAttribute(sp,3));const stars=new X.Points(sg,new X.PointsMaterial({color:'#fff',size:1.6,sizeAttenuation:false,fog:false}));sc.add(stars);
+ const seaM=new X.MeshStandardMaterial({color:'#5a7fb8',roughness:.4});const sea=new X.Mesh(new X.CircleGeometry(165,48),seaM);sea.rotation.x=-Math.PI/2;sea.position.y=-.5;sea.receiveShadow=true;sc.add(sea);
+ const sway=[];
+ const palm=(p,x,z,s=1)=>{const g=G(p,x,0,z,s);for(let i=0;i<5;i++)C(g,'#8a5a38',.15-.01*i,.19-.01*i,.72,Math.sin(i*.35)*.12,i*.7,0,7);const h=G(g,.12,3.6,0);for(let i=0;i<9;i++){const a=G(h,0,0,0,1,i*Math.PI*2/9),l=mk(new X.ConeGeometry(.24,1.9,4),i%2?'#3f8f4f':'#2f7a45',a,.8,-.12,0);l.rotation.z=-Math.PI/2-.42;l.scale.z=.35}sway.push(h)};
+ const flag=(p,x,y,z,f)=>{const g=G(p,x,y,z);C(g,'#e9e1d8',.05,.05,2.4,0,0,0,8);const c=document.createElement('canvas');c.width=192;c.height=128;f(c.getContext('2d'));const t=new X.CanvasTexture(c),m=mk(new X.PlaneGeometry(1.4,.93,8,1),new X.MeshStandardMaterial({map:t,side:X.DoubleSide,roughness:.9}),g,.74,1.9,0);flags.push(m)},flags=[];
+ const star=(c,x,y,r,rot)=>{c.beginPath();for(let i=0;i<5;i++){const a=rot+i*4*Math.PI/5;c[i?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a))}c.closePath()};
+ const person=(p,x,z,o)=>{const g=G(p,x,0,z,1.12,x<0?.35:-.35);mk(new X.CylinderGeometry(.24,.5,1.35,14),o.c,g,0,.675,0);if(o.v)mk(new X.CylinderGeometry(.27,.4,.72,14,1,true),o.v,g,0,.98,0);O(g,o.skin,.27,0,1.62,0,12);
+  if(o.hood){const h=mk(new X.ConeGeometry(.33,.72,12),o.c,g,0,2.02,-.16);h.rotation.x=-.38;const n=mk(new X.TorusGeometry(.25,.08,8,18),o.c,g,0,1.4,0);n.rotation.x=Math.PI/2;for(let i=0;i<4;i++)O(g,'#f6d9a0',.03,0,1.15-i*.18,.31+i*.035,6)}
+  else{C(g,'#a81d24',.2,.24,.24,0,1.8,0,16);O(g,'#23131b',.035,0,2.05,0,6);C(g,'#23131b',.012,.02,.24,.17,1.8,.06,5)}
+  for(const e of[-.095,.095])O(g,'#20151c',.034,e,1.66,.245,6);const s=mk(new X.TorusGeometry(.075,.014,6,12,Math.PI),'#7a2c28',g,0,1.57,.25);s.rotation.z=Math.PI;const mu=mk(new X.BoxGeometry(.17,.035,.03),'#2a1a18',g,0,1.6,.262);
+  const arm=k=>{const a=G(g,k*.27,1.25,.02);C(a,o.c,.075,.1,.62,0,-.6,0,8);O(a,o.skin,.08,0,-.64,0,8);a.rotation.z=k*.3;return a};g.userData={l:arm(-1),r:arm(1)};return g};
+ /* deux rives */
+ const land=(x,c,c2)=>{const g=G(sc,x,0,0);mk(new X.CylinderGeometry(6.6,7.1,1,44),c,g,0,-.5,-1.5).scale.set(1,1,1);mk(new X.CylinderGeometry(5.2,5.2,.05,40),c2,g,0,.02,-1);return g};
+ const A=land(-6.9,'#d98d5f','#efb487'),D=land(6.9,'#d8cdbf','#f1e9dd');
+ /* pont */
+ for(let i=0;i<5;i++)B(sc,i%2?'#f3e3d3':'#e7cdb8',.62,.14,2,-1.24+i*.62,.12+.13*Math.cos((i-2)*.7),1.6);
+ {/* Maroc : ocre, minaret, souk */const w='#cf5f42',w2='#b54c36';
+  B(A,w,2,6.4,2,-1.5,0,-4.6);B(A,'#1f8a78',2.04,.5,2.04,-1.5,5.6,-4.6);for(let i=0;i<4;i++)for(const z of[0])B(A,w2,.3,.4,2,-2.35+i*.57,6.4,-4.6);B(A,w,1,1.3,1,-1.5,6.4,-4.6);O(A,'#f0b53c',.3,-1.5,7.95,-4.6);O(A,'#f0b53c',.19,-1.5,8.35,-4.6);C(A,'#f0b53c',.02,.03,.5,-1.5,8.4,-4.6,6);
+  for(const y of[1.4,3.1,4.5]){const a=mk(new X.TorusGeometry(.35,.09,6,16,Math.PI),'#f4d8b8',A,-1.5,y+.3,-3.6);B(A,'#5a241c',.55,.5,.06,-1.5,y-.2,-3.6)}
+  for(const[x,h,z]of[[-4.3,2.2,-3.2],[1.4,2.6,-4.4],[3.2,2,-3.8]]){B(A,x>1&&x<2?w2:w,2.1,h,1.8,x,0,z);for(let i=0;i<4;i++)B(A,x>1&&x<2?w2:w,.28,.3,1.8,x-.84+i*.56,h,z);mk(new X.BoxGeometry(.42,.6,.06),glow,A,x,h*.58,z+.92)}
+  for(const[x,c]of[[-3.6,'#e0a020'],[-1.3,'#1f8a78']]){const s=G(A,x,0,-1.3,.95);for(const a of[-.85,.85])for(const z of[-.45,.45])C(s,'#6d4028',.05,.05,1.9,a,0,z,6);for(let i=0;i<5;i++){const m=B(s,i%2?'#fff3e2':c,.4,.07,1.5,-.8+i*.4,1.9,0);m.rotation.x=.18}B(s,'#7a4a2c',1.8,.7,.85,0,0,0);[['#e08a1b',-.5],['#b92f2a',0],['#7f8f34',.5]].forEach(([k,X0])=>mk(new X.ConeGeometry(.25,.42,14),k,s,X0,.91,0))}
+  palm(A,-5.2,-.6,.95);palm(A,3.6,-2,.85);flag(A,1.5,2.5,-4,c=>{c.fillStyle='#c1272d';c.fillRect(0,0,192,128);c.strokeStyle='#006233';c.lineWidth=7;c.lineJoin='miter';star(c,96,68,34,-Math.PI/2);c.stroke()})}
+ {/* Alger : Casbah blanche, monument, port */const k=['#ffffff','#f6efe6','#fbf6ef'];
+  [[-3.4,2.1,-2.6],[-1.7,2.7,-3.4],[-3,3.6,-4.6],[-.3,2,-2.3],[0,3.7,-4.4],[1.5,2.7,-3.2]].forEach(([x,h,z],i)=>{B(D,k[i%3],1.7,h,1.7,x,0,z);B(D,k[(i+1)%3],1.78,.12,1.78,x,h,z);for(const dx of[-.4,.4]){const y=h-.95;mk(new X.BoxGeometry(.36,.55,.06),dx>0?glow:M('#2c6fb3'),D,x+dx,y,z+.87);B(D,'#2c6fb3',.5,.07,.12,x+dx,y-.36,z+.9)}if(i%2==0)B(D,'#2c6fb3',.5,.95,.06,x,0,z+.87)});
+  O(D,'#ffffff',.75,-1.7,2.85,-3.4,14);for(let i=0;i<5;i++)B(D,'#e9dfd2',1.5,.16,.35,3.1,i*.16,-1-i*.35);
+  const m=G(D,3.7,0,-4.3,.95);C(m,'#e6dccd',1.7,1.9,.3,0,0,0,24);for(let i=0;i<3;i++){const a=G(m,0,0,0,1,i*Math.PI*2/3+.5),pts=[];const cv=new X.CatmullRomCurve3([[1.5,.3,0],[.95,2,0],[.5,3.9,0],[.24,6.6,0]].map(p=>new X.Vector3(...p)));const t=mk(new X.TubeGeometry(cv,18,.3,6),'#cfc4b4',a);t.scale.z=1.25}C(m,'#bfb3a2',.55,.42,.55,0,3.7,0,12);
+  palm(D,4.9,-.9,.9);palm(D,-4.9,-.9,.8);flag(D,-3,3.7,-4.6,c=>{c.fillStyle='#006233';c.fillRect(0,0,96,128);c.fillStyle='#fff';c.fillRect(96,0,96,128);c.fillStyle='#d21034';c.beginPath();c.arc(96,64,32,.72,5.56);c.arc(104,64,25.6,5.35,.93,true);c.fill();star(c,113,64,14,Math.PI);c.fill()});
+  const bt=G(sc,1.2,-.35,-6,.9,.5);boat=bt;const h=mk(new X.CylinderGeometry(.6,.35,2.4,4,1),'#2c6fb3',bt,0,.2,0);h.rotation.z=Math.PI/2;h.scale.z=.8;C(bt,'#7a4a2c',.04,.04,2,0,.4,0,6);const s=mk(new X.ConeGeometry(.75,1.6,3),'#fff6ea',bt,.05,1.6,0);s.scale.z=.08}
+ const pm=person(sc,-2.3,2.4,{c:'#d9a441',skin:'#b77a50',hood:1}),pd=person(sc,2.3,2.4,{c:'#fbf7f0',v:'#1d5f9e',skin:'#c58a5e'});
+ /* confettis */
+ const N=48,cf=new X.InstancedMesh(new X.OctahedronGeometry(.1),new X.MeshBasicMaterial({color:'#fff'}),N),cp=[],dum=new X.Object3D();cf.visible=false;cf.frustumCulled=false;sc.add(cf);for(let i=0;i<N;i++)cf.setColorAt(i,new X.Color(['#ffffff','#c1272d','#0b8457','#f0b53c'][i%4]));
+ let mode='home',cT=9,who='',wT=9,busy=1,raf=0,last=0,first=1,off=0,drag=null;const pos=new X.Vector3(),at=new X.Vector3(),tp=new X.Vector3(),tl=new X.Vector3();
+ function light(){const t=document.documentElement.dataset.theme,n=t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches;const a=new X.Color(n?'#5b3568':'#ffd3a1'),b=new X.Color(n?'#120b26':'#e98aa3'),k=new X.Color(),p=dg.attributes.position,c=dg.attributes.color;for(let i=0;i<p.count;i++){k.copy(a).lerp(b,Math.min(1,Math.max(0,p.getY(i)/90)));c.setXYZ(i,k.r,k.g,k.b)}c.needsUpdate=true;sc.fog.color.copy(a);hemi.intensity=n?.5:.72;hemi.color.set(n?'#b7a4ff':'#ffe9dc');sun.intensity=n?.5:.95;sun.color.set(n?'#c3b6ff':'#ffe0b8');glow.emissiveIntensity=n?1.3:.25;stars.visible=n;seaM.color.set(n?'#2c2f66':'#7d8fc4');kick()}
+ function req(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}function kick(){busy=1.6;req()}
+ function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||.016);last=now;step(dt,now/1000);busy-=dt;if(!calm||busy>0)req()}
+ function step(dt,t){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;const as=w/h;
+  if(mode=='home'){const r=21*Math.max(1,1.18/as),a=off+(calm?0:Math.sin(t*.18)*.32);tp.set(Math.sin(a)*r,r*.3+1,Math.cos(a)*r);tl.set(0,3.1,-1.5)}
+  else if(mode!='talk'){const x=mode=='ma'?-2.3:2.3;tp.set(x*.55,2.5,8.4);tl.set(x*.93,2.15,0)}
+  else{const k=Math.max(1,1.05/as);tp.set(0,2.5+k*.5,2.4+8.2*k);tl.set(0,Math.min(3,2.25+k*.35),0)}
+  const e=first||calm?1:1-Math.exp(-dt*3.4);first=0;pos.lerp(tp,e);at.lerp(tl,e);cam.position.copy(pos);cam.lookAt(at);wT+=dt;
+  if(!calm){sway.forEach((s,i)=>s.rotation.z=Math.sin(t*1.1+i)*.035);boat.rotation.z=Math.sin(t*1.2)*.07;flags.forEach((f,i)=>f.rotation.y=Math.sin(t*1.8+i)*.22)
+   ;[[pm,'ma','l'],[pd,'dz','r']].forEach(([p,c,k],i)=>{const on=wT<1.5&&(who=='both'||who==c||!who);p.position.y=on?Math.abs(Math.sin(wT*5))*.22*(1-wT/1.5):0;p.userData[k].rotation.z=(k=='l'?-1:1)*(on?2.3+Math.sin(t*11)*.35:.3+Math.sin(t*1.4+i)*.06)})}
+  cT+=dt;cf.visible=cT<2;if(cf.visible){cp.forEach((c,i)=>{dum.position.set(c[0]*cT,c[3]+c[1]*cT-3.6*cT*cT,2.4+c[2]*cT);dum.rotation.set(cT*4,cT*3,i);dum.scale.setScalar(Math.max(.01,1-cT/2));dum.updateMatrix();cf.setMatrixAt(i,dum.matrix)});cf.instanceMatrix.needsUpdate=true}
+  R.render(sc,cam)}
+ const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();step(0,last/1000);kick()};const ro=new ResizeObserver(size);ro.observe(box);
+ const cv=R.domElement;cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag==null||mode!='home')return;off=Math.max(-1.1,Math.min(1.1,off-(e.clientX-drag)*.006));drag=e.clientX;kick()};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+ document.addEventListener('visibilitychange',()=>{last=performance.now();kick()});new MutationObserver(light).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',light);light();
+ return{look(m){mode=m;kick()},wave(c){who=c;wT=0;kick()},party(){if(calm)return;cT=0;cp.length=0;for(let i=0;i<N;i++)cp.push([(Math.random()-.5)*6,1+Math.random()*4,(Math.random()-.3)*4,2]);kick()}}
+}
+var boat;
+try{world=build()}catch(e){console.error(e)}
+const boot=d=>{if(d?.V?.v=='learn'&&T.some(t=>t.id==d.V.t)&&d.V.i<10)V=d.V;draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({V}));hot?.ready?hot.ready(boot):boot(hot?.data);
+(async()=>{try{sample=await window.claude?.use?.('sample')||null;if(sample&&V.v=='home')draw()}catch(e){}})();
+(async()=>{try{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+ const r=db.doc('data/users/'+id+'/progress'),s=await r.get();if(s.exists){const o=s.data();if((o.at||0)>S.at){merge(o);S.at=o.at;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(V.v=='home')draw();if(!$('book').hidden&&!edit)book()}}else if(s.metadata?.fromCache)return;remote=r}catch(e){}})();
+}
+</script>
+</body></html>
